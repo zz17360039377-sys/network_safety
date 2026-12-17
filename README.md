@@ -185,7 +185,14 @@ network_safety/
 ├── stop.sh               # 优雅停止脚本
 ├── requirements.txt      # Python 依赖清单
 ├── .gitignore            # Git 忽略规则（自动排除日志、快照、缓存与隐私数据）
+├── LICENSE               # MIT 开源协议
 └── README.md             # 项目说明与使用指南
 ```
 
 > **隐私与安全提示**：运行过程中产生的 `logs/`、`run/`、`data/`（含本机网络快照与界面配置）以及导出的 `netpure_report*.json` 均已加入 `.gitignore`，不会被提交到 Git 仓库。
+
+---
+
+## 开源协议
+
+本项目基于 [MIT License](LICENSE) 开源。
