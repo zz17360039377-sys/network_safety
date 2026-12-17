@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetPure · 网络纯净度检测与安全修复</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">NP</div>
+        <div>
+          <div class="brand-title">NetPure <span class="ver">v1.0</span></div>
+          <div class="brand-sub">网络纯净度检测 · 泄漏诊断 · 无损安全修复</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="proxyBadge" class="pill pill-info">探测代理中...</span>
+        <button id="btnWatchdog" class="btn btn-ghost">网络体检</button>
+        <button id="btnExport" class="btn btn-ghost" disabled>导出 JSON</button>
+        <button id="btnScan" class="btn btn-primary">
+          <span class="spinner hidden" id="scanSpinner"></span>
+          <span id="btnScanText">立即全面检测</span>
+        </button>
+      </div>
+    </div>
+    <div id="scanProgressWrap" class="progress-wrap hidden">
+      <div class="progress-inner">
+        <div class="progress-bar-bg"><div id="scanProgressBar" class="progress-bar-fg" style="width:0%"></div></div>
+        <span id="scanProgressText" class="progress-text">准备探测...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 顶部状态提示条 -->
+    <div id="banner" class="banner hidden"></div>
+
+    <!-- 1. 顶部总览与评分卡 -->
+    <section class="card hero-card">
+      <div class="hero-left">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 120 120">
+            <circle class="gauge-bg" cx="60" cy="60" r="52" />
+            <circle id="gaugeRing" class="gauge-fg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="326.7" />
+          </svg>
+          <div class="gauge-center">
+            <div id="scoreVal" class="score-num">--</div>
+            <div id="gradeVal" class="score-grade">待检测</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="ip-row">
+          <h1 id="exitIp" class="ip-address">等待检测...</h1>
+          <span id="netTypeBadge" class="pill pill-neutral">—</span>
+          <span id="scanMeta" class="scan-meta"></span>
+        </div>
+        <div id="ipSubline" class="ip-subline">正在准备浏览器 WebRTC / 时区探针与多源 IP 情报...</div>
+        <div class="verdict-box">
+          <div id="verdictTitle" class="verdict-title">点击右上角“立即全面检测”或等待自动检测完成</div>
+          <div id="verdictDesc" class="verdict-desc">将并发检测 WebRTC、IPv6、DNS 泄漏、16 项公开黑名单、RPKI 路由签名、国内外分流及 6 大适用场景。</div>
+        </div>
+        <div class="breakdown-wrap">
+          <div id="breakdownStats" class="breakdown-title">评分依据</div>
+          <div id="breakdownChips" class="chip-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 一键安全修复与快照回滚中心 -->
+    <section class="card fix-card" id="remediationSection">
+      <div class="section-head">
+        <div>
+          <h2>一键安全修复中心</h2>
+          <p class="section-desc">所有修改均采用系统 drop-in 增量配置 · 自动创建快照 · 保留本地回环与代理连通 · 异常自动回滚</p>
+        </div>
+        <div class="guard-badges">
+          <span class="pill pill-good">不损本机网络</span>
+          <span class="pill pill-good">保护代理可用</span>
+          <span class="pill pill-info">固定美国时区</span>
+        </div>
+      </div>
+
+      <div id="fixItemsGrid" class="fix-grid"></div>
+
+      <div class="fix-controls">
+        <div class="control-group">
+          <label for="usTzSelect">固定美国时区</label>
+          <select id="usTzSelect" class="input"></select>
+        </div>
+        <div class="control-group">
+          <label for="sudoPass">本机 sudo 密码（仅用于本次提权，绝不记录日志）</label>
+          <input id="sudoPass" type="password" class="input" placeholder="请输入本机 sudo 密码" autocomplete="off" />
+        </div>
+        <div class="control-actions">
+          <button id="btnFix" class="btn btn-success">一键安全修复所选项</button>
+          <button id="btnRestore" class="btn btn-outline-danger">恢复原始网络基线</button>
+        </div>
+      </div>
+
+      <div id="fixResultBox" class="fix-result hidden"></div>
+
+      <details class="snapshots-details">
+        <summary>查看历史网络快照与回滚记录 (<span id="snapCount">0</span>)</summary>
+        <div id="snapshotsList" class="snapshots-list">暂无快照</div>
+      </details>
+    </section>
+
+    <!-- 2.5 防篡改真实度审计 (确保不被判定为高度篡改) -->
+    <section class="card" id="antiTamperSection">
+      <div class="section-head">
+        <div>
+          <h2>防篡改真实度审计</h2>
+          <p class="section-desc">检测浏览器原生 API、时区自洽性、OS/TCP/UA 协议栈一致性，确保修复后自然真实、不被风控标为“高度篡改”</p>
+        </div>
+        <span id="antiTamperBadge" class="pill pill-info">待评估</span>
+      </div>
+      <div id="antiTamperGrid" class="tests-grid"></div>
+    </section>
+
+    <!-- 3. 适用场景评估 (6大场景) -->
+    <section class="card">
+      <div class="section-head">
+        <h2>适用场景评估</h2>
+        <span class="section-meta">基于泄漏状态、IP 类型、黑名单与环境一致性综合评定</span>
+      </div>
+      <div id="scenariosGrid" class="scenarios-grid"></div>
+    </section>
+
+    <!-- 4. 本机连接测试 (12项实测) -->
+    <section class="card">
+      <div class="section-head">
+        <h2>本机连接测试</h2>
+        <span id="localTestMeta" class="section-meta">实测中...</span>
+      </div>
+      <div id="localTestsGrid" class="tests-grid"></div>
+    </section>
+
+    <!-- 5. 基础信息与 ASN 画像 -->
+    <section class="card">
+      <div class="section-head">
+        <h2>基础信息与网络归属 / ASN 画像</h2>
+        <span class="section-meta">多源 IP 情报 + RDAP + RIPE RPKI + PTR 实时校验</span>
+      </div>
+      <div id="basicInfoGrid" class="kv-grid"></div>
+    </section>
+
+    <!-- 6. 详细检测指标 (可筛选) -->
+    <section class="card">
+      <div class="section-head">
+        <h2>详细检测指标</h2>
+        <div class="tabs" id="indicatorTabs">
+          <button class="tab active" data-filter="all">全部 (<span id="cntAll">0</span>)</button>
+          <button class="tab" data-filter="issue">异常 / 关注 (<span id="cntIssue">0</span>)</button>
+          <button class="tab" data-filter="good">正常 (<span id="cntGood">0</span>)</button>
+        </div>
+      </div>
+      <div id="indicatorsList" class="indicators-list"></div>
+    </section>
+
+    <!-- 7. 访问速度与主流服务连通性明细 -->
+    <section class="card">
+      <div class="section-head">
+        <h2>访问速度与主流服务连通性</h2>
+        <span class="section-meta">国内走直连探测 · 国外及服务走当前代理探测</span>
+      </div>
+      <div id="speedDetailGrid" class="speed-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    NetPure 本地网络纯净度工具 · 所有检测与修复均在本机执行，隐私数据不上传第三方商业平台
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

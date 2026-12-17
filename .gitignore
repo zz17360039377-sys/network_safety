@@ -1,0 +1,45 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Runtime state, logs, and local snapshots (may contain local proxy/network info)
+run/
+logs/
+data/
+*.log
+*.pid
+*.lock
+
+# Exported scan reports (may contain personal IP / network details)
+netpure_report*.json
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS & trash artifacts
+.Trash-*
+.DS_Store
+Thumbs.db
+*~
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
